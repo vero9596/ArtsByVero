@@ -6,7 +6,8 @@ const labelFor = id => titles.get(id) || 'YouTube video ' + id;
 const videoUrl = id => 'https://www.youtube.com/watch?v=' + id;
 const featured = ['Haw1gmRlq0U', 'tz4sNpUjLVI', 'Q_zYuHfmh5s', 'jy6fa9IjLVc', 'NJ8hrtYTND8', 'qNssnVqT7fk',
   'zXaaKLBqYA0', 'v6W8gpIdfqQ', '8GMI053Sv4g', 'AynR7GTmkEE', 'BAH8HR5BLQY', 'CVJpdNZnxHI'];
-const videoIds = [...new Set([...featured.filter(id => titles.has(id)), ...titles.keys()])];
+const latest = catalog.slice(0, 3).map(([id]) => id);
+const videoIds = [...new Set([...latest, ...featured.filter(id => titles.has(id)), ...titles.keys()])];
 const pageSize = 12;
 const search = byId('search');
 const results = document.querySelector('.catalog-grid');

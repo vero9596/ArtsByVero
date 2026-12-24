@@ -1,42 +1,77 @@
-# Simple workflow for deploying static content to GitHub Pages
-name: Deploy static content to Pages
+name: Sync YouTube and deploy to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
-    branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
+    branches: [main]
+  schedule:
+    - cron: '13,43 * * * *'
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.save.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Test the importer
+        if: github.event_name != 'schedule'
+        run: python3 -B -m unittest discover -s .github/scripts
+      - name: Check Arts by Vero for new uploads
+        id: import
+        # An outage at YouTube should not block unrelated site edits.
+        continue-on-error: ${{ github.event_name == 'push' }}
+        run: python3 .github/scripts/sync_youtube.py
+      - name: Save new uploads
+        id: save
+        if: steps.import.outcome == 'success'
+        run: |
+          git add -- catalog.js index.html sitemap.xml assets/catalog
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add new Arts by Vero uploads"
+            git push origin HEAD:main
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == schedule ]] &&
+               curl -fsS --max-time 15 https://artsbyvero.online/catalog.js -o "$RUNNER_TEMP/live.js" &&
+               ! cmp -s catalog.js "$RUNNER_TEMP/live.js"; then
+            # Recover if the previous run committed changes but Pages failed.
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+
   deploy:
+    needs: sync
+    if: github.event_name != 'schedule' || needs.sync.outputs.publish == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      # A push made with GITHUB_TOKEN does not start another push workflow.
+      - uses: actions/checkout@v6
         with:
-          # Upload entire repository
+          ref: main
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
           path: '.'
       - name: Deploy to GitHub Pages
         id: deployment

@@ -4,6 +4,7 @@
   <url>
     <loc>https://artsbyvero.online/</loc>
     <image:image><image:loc>https://artsbyvero.online/assets/vero.webp</image:loc></image:image>
+    <!-- Gallery and tutorials -->
     <image:image><image:loc>https://artsbyvero.online/assets/art/Haw1gmRlq0U.webp</image:loc></image:image>
     <image:image><image:loc>https://artsbyvero.online/assets/art/tz4sNpUjLVI.webp</image:loc></image:image>
     <image:image><image:loc>https://artsbyvero.online/assets/art/Q_zYuHfmh5s.webp</image:loc></image:image>
@@ -23,6 +24,7 @@
     <image:image><image:loc>https://artsbyvero.online/assets/tutorials/jy6fa9IjLVc.webp</image:loc></image:image>
     <image:image><image:loc>https://artsbyvero.online/assets/tutorials/CVJpdNZnxHI.webp</image:loc></image:image>
     <image:image><image:loc>https://artsbyvero.online/assets/tutorials/zXaaKLBqYA0.webp</image:loc></image:image>
+    <!-- End gallery and tutorials -->
     <image:image><image:loc>https://artsbyvero.online/assets/veronica.webp</image:loc></image:image>
   </url>
   <url>

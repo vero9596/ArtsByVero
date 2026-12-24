@@ -4,12 +4,22 @@ Open [index.html](index.html) in a browser. The site is static and needs no buil
 
 ## Publishing and updates
 
-The GitHub Pages workflow publishes the repository root on a push to `main`. For other static hosts, keep both HTML files, both stylesheets, all four JavaScript files, the entire `assets` folder, `favicon.ico`, `robots.txt`, and `sitemap.xml` together at the site root.
+The [Pages workflow](.github/workflows/static.yml) checks the [public YouTube feed](https://www.youtube.com/feeds/videos.xml?channel_id=UCBxh86kQfC00sU_fNF3b-jQ) every half hour, at 13 and 43 minutes past the hour. It also runs on pushes to `main` and on demand from [GitHub Actions](https://github.com/vero9596/ArtsByVero/actions/workflows/static.yml). YouTube and GitHub can each introduce delays.
 
-- Edit the introduction, About section, subscriber milestone, and three tutorial links in `index.html`.
-- Add projects inside `#artworks` in `index.html`. Copy an existing print and update its YouTube Short link, image path, description, title, and category. The first four appear by default. With JavaScript disabled, all prints link directly to their videos.
-- Save each project's thumbnail as `assets/art/VIDEO_ID.webp`. The viewer centers a 3:4 image within each vertical thumbnail. The current thumbnails have black bars above and below the artwork, which stay outside the frame.
-- The gallery, catalog, and subscriber milestone are curated manually. The site does not query the YouTube API.
+- The [importer](.github/scripts/sync_youtube.py) adds unseen video IDs and captions to `catalog.js` and downloads WebP thumbnails to `assets/catalog/`. The order page shows the three latest additions first, followed by featured projects and the rest of the catalog.
+- Up to eight new Shorts appear before the handpicked artwork in `index.html`. The first four gallery items appear by default. Categories come from title keywords. Unclassified Shorts appear under **All**. Each regular upload takes the first tutorial slot and pushes the oldest of the three off the homepage. Older projects remain available to order.
+- The workflow updates the image sitemap, commits changes to `main` with the built-in GitHub token and publishes the updated site in the same run. Scheduled checks skip deployment when the published catalog is current. No YouTube API key or visitor-side requests to YouTube are needed.
+- The feed currently covers 15 recent uploads. After a long outage, compare the catalog with the [uploads playlist](https://www.youtube.com/playlist?list=UUBxh86kQfC00sU_fNF3b-jQ) for missed projects. [GitHub can disable schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) after 60 days of inactivity in a public repository.
+
+Use **Run workflow** on `main` to check immediately. The workflow needs permission to push to `main` and deploy to Pages. If a thumbnail is unavailable, the importer leaves the current catalog in place and tries again on the next run. A normal push can still publish site edits during a YouTube outage.
+
+### Editing the site
+
+Pull the latest `main` before editing because the workflow commits new projects there. The importer leaves existing IDs and captions alone, including when YouTube titles change or videos disappear. Edit captions in `catalog.js` and their homepage cards in `index.html` as needed. Keep the section comments and card structure intact. Place permanent gallery pieces after `<!-- Featured art -->`. Edit the introduction, About section and subscriber milestone manually.
+
+Run `python3 -B -m unittest discover -s .github/scripts` for offline tests. To import new projects locally, run `python3 .github/scripts/sync_youtube.py` from the repository root with Python 3.10 or later. Review the changes before committing. Both commands use only the standard library.
+
+For other static hosts, keep both HTML files, both stylesheets, all four JavaScript files, the entire `assets` folder, `favicon.ico`, `robots.txt`, and `sitemap.xml` together at the site root.
 
 ## Search and sharing
 
@@ -23,7 +33,7 @@ Snow falls on both pages each December 1–25 in the visitor’s local time. The
 
 ## Order requests
 
-The [order page](order.html) includes the 343 public videos and Shorts found in the [channel uploads playlist](https://www.youtube.com/playlist?list=UUBxh86kQfC00sU_fNF3b-jQ) when the catalog was built. Captions describe the thumbnail or title and are intended for searching. Each thumbnail opens the original on YouTube so customers can check what they want.
+The [order page](order.html) started with 343 public videos and Shorts from the channel. Captions describe the thumbnail or title and are intended for searching. Each thumbnail opens the original on YouTube so customers can check what they want.
 
 Visitors can select several projects, specify quantities, request multiple designs from a single video, and describe details such as size, color, or a timestamp. They can paste a YouTube video link into the search field for newer uploads. The site validates the link format and cannot verify channel ownership for videos outside the catalog.
 
@@ -31,9 +41,9 @@ The public recipient is **joshsorendes@gmail.com**. To change it, update both oc
 
 The site stores selected items, quantities, and design notes in browser session storage where available. It does not save the customer's contact fields to storage. There is no order database, payment processing, automatic email delivery, or inventory tracking. Confirm pricing, availability, delivery, and payment by email.
 
-### Adding a video to the catalog
+### Manually adding a missed video
 
-1. Add the video ID and a short caption as a pair in `catalog.js`, following the existing examples.
+1. Add the video ID and a short caption as a JSON pair in `catalog.js`, following the existing examples in newest-first order. This marks the video as already imported. Add its homepage card separately if desired.
 2. Save its thumbnail as `assets/catalog/VIDEO_ID.webp`. A centered subject works best for the square previews.
 3. To link to an item directly, use `order.html?video=VIDEO_ID#request`. Featured video IDs at the top of the catalog are listed in `order.js`.
 
