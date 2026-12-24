@@ -55,6 +55,49 @@ body::after {
   mix-blend-mode: multiply;
 }
 body:has(dialog[open]) { overflow: hidden }
+
+/* The snow passes over the paper without taking clicks or changing the layout. */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+.snowfall span {
+  position: absolute;
+  top: -20px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 43% 39%, #f7fcff, #c2e1f6 50%, #c9e7fb00 75%);
+  box-shadow: 0 0 4px #91c7e866;
+  animation: snowfall linear infinite, snow-drift ease-in-out infinite alternate;
+}
+.snowfall span:nth-child(6n+1) {
+  min-width: clamp(12px, 1.1vw, 17px);
+  background: url(assets/snowflake.svg) center / contain no-repeat;
+  box-shadow: none;
+}
+@keyframes snowfall {
+  to { transform: translateY(calc(100vh + 40px)) rotate(215deg) }
+}
+@keyframes snow-drift {
+  from { translate: -20px 0 }
+  to { translate: 20px 0 }
+}
+#snow-toggle {
+  margin-left: .7em;
+  padding-block: 6px;
+  color: var(--deep-pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body:has(dialog[open], input:focus, textarea:focus) .snowfall { display: none }
+@media print, (prefers-reduced-motion: reduce) {
+  .snowfall, #snow-toggle { display: none }
+}
+
 main { overflow: clip; position: relative }
 main::before, main::after {
   content: '';

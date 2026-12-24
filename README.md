@@ -4,12 +4,22 @@ Open [index.html](index.html) in a browser. The site is static and needs no buil
 
 ## Publishing and updates
 
-Extract `Arts-by-Vero.zip` at the root of a static site. Keep both HTML files, both stylesheets, all four JavaScript files, and the entire `assets` folder together.
+The GitHub Pages workflow publishes the repository root on a push to `main`. For other static hosts, keep both HTML files, both stylesheets, all four JavaScript files, the entire `assets` folder, `favicon.ico`, `robots.txt`, and `sitemap.xml` together at the site root.
 
 - Edit the introduction, About section, subscriber milestone, and three tutorial links in `index.html`.
-- Add projects to the `works` list in `gallery.js`. The first four appear on the homepage by default. Each entry uses a YouTube Short ID, a display title, a category, and an image description.
+- Add projects inside `#artworks` in `index.html`. Copy an existing print and update its YouTube Short link, image path, description, title, and category. The first four appear by default. With JavaScript disabled, all prints link directly to their videos.
 - Save each project's thumbnail as `assets/art/VIDEO_ID.webp`. The viewer centers a 3:4 image within each vertical thumbnail. The current thumbnails have black bars above and below the artwork, which stay outside the frame.
 - The gallery, catalog, and subscriber milestone are curated manually. The site does not query the YouTube API.
+
+## Search and sharing
+
+Both pages use `https://artsbyvero.online/` as the public domain. If the domain changes, update the absolute links in the two HTML files, `robots.txt`, and `sitemap.xml`. Keep the image entries in the sitemap in sync with the homepage's artwork and tutorials. Video selections share the canonical order page.
+
+The sharing image is `assets/share.jpg` (1200 × 630). The icon files are `assets/favicon.svg`, `assets/favicon-96.png`, `assets/apple-touch-icon.png`, and `favicon.ico`.
+
+## Snowfall
+
+Snow falls on both pages each December 1–25 in the visitor’s local time. The calendar in `site.js` checks at midnight and when a tab resumes. The snow disappears while a dialog is open or a form field is in focus. It stays off for visitors who prefer reduced motion. The **Hide snow** button in the footer remembers the choice for the tab when session storage is available.
 
 ## Order requests
 

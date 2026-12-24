@@ -33,7 +33,78 @@ function updateLocation() {
 }
 
 window.addEventListener('hashchange', updateLocation);
-document.querySelector('#year').textContent = new Date().getFullYear();
+
+const snowToggle = document.querySelector('#snow-toggle');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const snow = document.createElement('div');
+snow.className = 'snowfall';
+snow.setAttribute('aria-hidden', 'true');
+let snowHidden = false;
+
+function startSnow() {
+  if (snow.isConnected) return;
+  const count = Math.min(96, Math.max(25, Math.round(innerWidth * innerHeight / 15000)));
+  for (let i = 0; i < count; i++) {
+    const flake = document.createElement('span');
+    const depth = Math.random();
+    const seconds = 10 + (1 - depth) * 12;
+    // Stagger the starting heights so snow is already falling when the page opens.
+    flake.style.left = (i + Math.random()) / count * 100 + '%';
+    flake.style.width = 3 + depth * 5 + 'px';
+    flake.style.opacity = 0.42 + depth * 0.42;
+    flake.style.animationDuration = seconds + 's, ' + (3 + Math.random() * 4) + 's';
+    flake.style.animationDelay = `${-Math.random() * seconds}s, ${-Math.random() * 6}s`;
+    snow.append(flake);
+  }
+  document.body.append(snow);
+}
+
+function updateSnow() {
+  snowToggle.textContent = snowHidden ? 'Show snow' : 'Hide snow';
+  if (snowToggle.hidden || snowHidden) {
+    snow.remove();
+    snow.replaceChildren();
+  } else {
+    startSnow();
+  }
+}
+
+snowToggle.addEventListener('click', () => {
+  snowHidden = !snowHidden;
+  try {
+    sessionStorage.setItem('arts-by-vero-hide-snow', snowHidden ? 'yes' : 'no');
+  } catch {
+    // Keep the in-memory preference.
+  }
+  updateSnow();
+});
+
+// Use each visitor's calendar, including when a tab stays open over midnight.
+let midnightTimer;
+function syncCalendar() {
+  clearTimeout(midnightTimer);
+  const now = new Date();
+  document.querySelector('#year').textContent = now.getFullYear();
+  snowToggle.hidden = reducedMotion.matches || now.getMonth() !== 11 || now.getDate() > 25;
+  if (!snowToggle.hidden) {
+    // Pick up changes on the other page when navigating back to a cached tab.
+    try {
+      snowHidden = sessionStorage.getItem('arts-by-vero-hide-snow') === 'yes';
+    } catch {
+      // Use the current page's preference when storage is unavailable.
+    }
+  }
+  updateSnow();
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  midnightTimer = setTimeout(syncCalendar, midnight - now);
+}
+
+syncCalendar();
+reducedMotion.addEventListener('change', syncCalendar);
+window.addEventListener('pageshow', syncCalendar);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) syncCalendar();
+});
 
 const bagCount = document.querySelector('.bag-count');
 const basketKey = 'arts-by-vero-items';

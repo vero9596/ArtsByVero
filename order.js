@@ -49,7 +49,7 @@ function videoPreview(link, id) {
   link.setAttribute('aria-label', 'Watch ' + labelFor(id) + ' on YouTube');
   if (titles.has(id)) {
     const image = new Image();
-    image.alt = '';
+    image.alt = labelFor(id);
     image.loading = 'lazy';
     image.src = 'assets/catalog/' + id + '.webp';
     link.prepend(image);
