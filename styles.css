@@ -412,6 +412,7 @@ h2 {
 .print:nth-child(4n+4) { --tilt: 2.5deg; --tape: #d9c9fa; --angle: 7deg }
 .art-preview { display: block; overflow: hidden; aspect-ratio: 4 / 4.6; background: #f5f1eb }
 .art-preview img, .full-art img { width: 100%; height: 100%; object-fit: cover }
+.art-preview img.wide, .full-art.wide img, .full-art.post img { object-fit: contain }
 .print, .viewer-caption h2, .video, .product h3 { overflow-wrap: anywhere }
 .print > span:last-child { display: block; margin-block: .38em .14em; font: 590 clamp(21px, 2.1vw, 31px)/1.12 var(--hand); text-align: center }
 .more { margin: clamp(45px, 4.3vw, 67px) auto 0; display: flex; font-size: 16px; min-height: 48px }
@@ -590,10 +591,13 @@ dialog::backdrop { background-color:#181522b5; backdrop-filter:blur(6px) }
   overflow:hidden;
   touch-action: pan-y pinch-zoom;
 }
+.full-art.wide { aspect-ratio: 16 / 9; width: calc(100% - 112px) }
+.full-art.post { aspect-ratio: 1 }
 /* The vertical thumbnails contain black bands above and below the 3:4 artwork. */
-.full-art img { transform:scale(1.005) }
+.full-art:not(.wide, .post) img { transform:scale(1.005) }
 .viewer-caption { margin-top: 24px }
 .viewer-caption h2 { font: 600 clamp(24px, 4.5vw, 33px)/1.1 var(--hand); letter-spacing: 0 }
+.post-links .link { margin: 5px 12px 0 0; font-size: 14px; color: var(--deep-pink) }
 .viewer-caption .button { min-height:46px; font-size:15px }
 
 @media (hover:hover) {
@@ -707,8 +711,11 @@ dialog::backdrop { background-color:#181522b5; backdrop-filter:blur(6px) }
   .previous { left: -6px }
   .next { right: -6px }
   .full-art { width: min(49vh,100%); width: min(49dvh,100%) }
+  .full-art.wide { width: 100% }
   .viewer-caption { margin-top: 16px; flex-direction: column; gap: 14px }
   .viewer-caption h2 { font-size: 27px }
+  .art-details { text-align: center }
+  .post-links .link { margin-inline: 6px }
 }
 
 @media (max-width: 440px) {
@@ -738,7 +745,7 @@ dialog::backdrop { background-color:#181522b5; backdrop-filter:blur(6px) }
     gap: 10px 18px;
   }
   .viewer-art { display: contents }
-  .full-art { grid-area: 1 / 1 / 4 / 2; width: 100%; align-self: center }
+  .full-art, .full-art.wide { grid-area: 1 / 1 / 4 / 2; width: 100%; align-self: center }
   .viewer-controls { grid-area: 1 / 2 / 2 / 4; margin: 0 }
   .viewer-caption {
     grid-area: 2 / 2 / 3 / 4;

@@ -63,8 +63,8 @@
   <link rel="stylesheet" href="styles.css">
   <script src="site.js" defer></script>
   <script src="channel-stats.js" defer></script>
-  <script src="gallery.js" defer></script>
   <script src="catalog.js" defer></script>
+  <script src="gallery.js" defer></script>
   <script src="shorts.js" defer></script>
 </head>
 <body>
@@ -173,7 +173,6 @@
         </div>
       </div>
       <div class="gallery-grid" id="artworks">
-        <!-- Recent Shorts -->
         <!-- Featured art -->
         <a class="print" data-category="Painting" href="https://www.youtube.com/shorts/Haw1gmRlq0U" target="_blank" rel="noopener">
           <span class="art-preview"><img src="assets/art/Haw1gmRlq0U.webp" width="840" height="1493" loading="lazy" alt="Woman in a red wrap and sunglasses against bold shapes and leaves"></span>
@@ -239,6 +238,8 @@
           <span class="art-preview"><img src="assets/art/nFRDEe7Seo8.webp" width="840" height="1493" loading="lazy" alt="Folded blue paper Christmas tree topped with a gold star"></span>
           <span>A little tree</span>
         </a>
+        <!-- Image posts -->
+        <!-- End image posts -->
       </div>
       <p class="sr-only" id="gallery-status" aria-live="polite"></p>
       <div class="gallery-actions">
@@ -246,7 +247,7 @@
         <a class="button primary" href="order.html"><svg aria-hidden="true"><use href="#bag"/></svg>Order artwork</a>
       </div>
       <noscript>
-        <p><a class="link" href="https://www.youtube.com/@ArtsbyVero/shorts">View all my art on YouTube ↗</a></p>
+        <p><a class="link" href="https://www.youtube.com/@ArtsbyVero">View all my art on YouTube ↗</a></p>
       </noscript>
     </section>
 
@@ -360,9 +361,12 @@
         <button class="icon-button next" aria-label="Next artwork"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
       <div class="viewer-caption">
-        <h2 id="art-name"></h2>
+        <div class="art-details">
+          <h2 id="art-name"></h2>
+          <div class="post-links"></div>
+        </div>
         <div class="viewer-actions">
-          <a class="button outline" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#youtube"/></svg>Watch video</a>
+          <a class="button outline" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#youtube"/></svg><span>Watch video</span></a>
           <button class="button primary order-piece"><svg aria-hidden="true"><use href="#bag"/></svg>Order this</button>
         </div>
       </div>

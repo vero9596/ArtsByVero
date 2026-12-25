@@ -6,16 +6,24 @@ Open [index.html](index.html) in a browser. The site is static and needs no buil
 
 The [Pages workflow](.github/workflows/static.yml) checks the [public YouTube feed](https://www.youtube.com/feeds/videos.xml?channel_id=UCBxh86kQfC00sU_fNF3b-jQ) every half hour, at 13 and 43 minutes past the hour. It also runs on pushes to `main` and on demand from [GitHub Actions](https://github.com/vero9596/ArtsByVero/actions/workflows/static.yml). YouTube and GitHub can each introduce delays.
 
-- The [importer](.github/scripts/sync_youtube.py) adds unseen video IDs, captions and formats to `catalog.js` and downloads WebP thumbnails to `assets/catalog/`. The order page shows the three latest additions first, followed by featured projects and the rest of the catalog.
-- Up to eight new Shorts appear before the handpicked artwork in `index.html`. The first four gallery items appear by default. Categories come from title keywords. Unclassified Shorts appear under **All**. Each regular upload takes the first tutorial slot and pushes the oldest of the three off the homepage. Older projects remain available to order.
+- The [importer](.github/scripts/sync_youtube.py) adds unseen video IDs, captions, formats and gallery categories to `catalog.js` and downloads WebP thumbnails to `assets/catalog/`. The order page shows the three latest additions first, followed by featured projects and the rest of the catalog.
+- Each regular upload takes the first tutorial slot and pushes the oldest of the three off the homepage. Older projects remain available to order.
 - The workflow updates the image sitemap, commits new projects to `main` with the built-in GitHub token and publishes the updated site in the same run. Scheduled checks skip deployment when the published catalog and channel totals are current. No YouTube API key or visitor-side requests to YouTube are needed.
 - The feed currently covers 15 recent uploads. After a long outage, compare the catalog with the [uploads playlist](https://www.youtube.com/playlist?list=UUBxh86kQfC00sU_fNF3b-jQ) for missed projects. [GitHub can disable schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) after 60 days of inactivity in a public repository.
 
 Use **Run workflow** on `main` to check immediately. The workflow needs permission to push to `main` and deploy to Pages. If a thumbnail is unavailable, the importer leaves the current catalog in place and tries again on the next run. A normal push can still publish site edits during a YouTube outage.
 
+### Art gallery
+
+The [gallery](https://artsbyvero.online/#gallery) opens with the first four handpicked pieces in `index.html`. **Show more art** keeps all 16 selected pieces in order, then shows standalone image posts and the remaining videos and Shorts from `catalog.js`, newest first within each group. Each video appears once, with the original image and caption taking priority for featured work. The browser loads additional images as visitors scroll.
+
+The importer also checks the latest page of the public [Posts tab](https://www.youtube.com/@ArtsbyVero/posts). When a post links to a video, the importer adds the post ID to that video's row in `catalog.js`. **View post** in the artwork viewer opens the original post and its photos. The existing 10K celebration post was matched manually to its Short. Standalone photo posts use the first photo as a cover and link to the full post. Polls and text-only updates are skipped. If YouTube changes the page format or the tab is unavailable, video imports can still proceed.
+
+The filters use the saved category for each piece. New uploads get a category from title keywords. Mixed or unrecognized work appears under **All**. To correct a category, edit the fourth field in the catalog or `data-category` for a handpicked piece or image post in `index.html`.
+
 ### Shorts slider
 
-The [homepage slider](https://artsbyvero.online/#shorts) shows every catalog entry marked `short`, newest first. The original 333 IDs were checked against the [channel’s Shorts tab](https://www.youtube.com/@ArtsbyVero/shorts). Future uploads are classified by the YouTube feed’s link. A regular video with a `#shorts` hashtag stays in the regular catalog. The gallery’s eight recent Shorts limit has no effect on the slider.
+The [homepage slider](https://artsbyvero.online/#shorts) shows every catalog entry marked `short`, newest first. The original 333 IDs were checked against the [channel’s Shorts tab](https://www.youtube.com/@ArtsbyVero/shorts). Future uploads are classified by the YouTube feed’s link. A regular video with a `#shorts` hashtag stays in the regular catalog.
 
 Swipe the row, use the arrows, or drag the position control to jump through the collection. With a card focused, use the left and right arrow keys or Home and End. Each thumbnail opens the original Short on YouTube. The bag beside the caption opens an order request for that project. Local thumbnails load as needed.
 
@@ -29,7 +37,7 @@ The browser checks the site's JSON every minute while the page is visible and wh
 
 ### Editing the site
 
-Pull the latest `main` before editing because the workflow commits new projects there. The importer leaves existing IDs and captions alone, including when YouTube titles change or videos disappear. Edit captions in `catalog.js` and their homepage cards in `index.html` as needed. Keep the section comments, stats element IDs and card structure intact. Place permanent gallery pieces after `<!-- Featured art -->`. Edit the introduction and About section manually.
+Pull the latest `main` before editing because the workflow commits new projects there. The importer leaves existing IDs and captions alone, including when YouTube titles change or videos disappear. Edit captions in `catalog.js` and their homepage cards in `index.html` as needed. Keep the section comments, stats element IDs and card structure intact. Place permanent gallery pieces between `<!-- Featured art -->` and `<!-- Image posts -->`. Edit the introduction and About section manually.
 
 Run `python3 -B -m unittest discover -s .github/scripts` for offline tests. To import new projects locally, run `python3 .github/scripts/sync_youtube.py` from the repository root with Python 3.10 or later. Review the changes before committing. Both commands use only the standard library.
 
@@ -57,7 +65,7 @@ The site stores selected items, quantities, and design notes in browser session 
 
 ### Manually adding a missed video
 
-1. Add a row to `catalog.js` in newest-first order using `["VIDEO_ID","Caption","short"]` for a Short or `["VIDEO_ID","Caption","video"]` for a regular upload. This marks it as already imported. The slider picks up Shorts automatically. Gallery and tutorial cards can be added separately.
+1. Add a row to `catalog.js` in newest-first order using `["VIDEO_ID","Caption","short","Drawing"]`. Use `video` for regular uploads. Choose `Drawing`, `Painting`, `Paper craft` or `Art` for the fourth field. Optional post IDs go after the category. The gallery includes the new row automatically and the slider includes Shorts.
 2. Save its thumbnail as `assets/catalog/VIDEO_ID.webp`. A centered subject works best for the square previews.
 3. To link to an item directly, use `order.html?video=VIDEO_ID#request`. Featured video IDs at the top of the catalog are listed in `order.js`.
 

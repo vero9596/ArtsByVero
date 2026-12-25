@@ -6,26 +6,73 @@ const more = document.querySelector('.more');
 const statusText = document.querySelector('#gallery-status');
 const viewer = document.querySelector('#viewer');
 const fullArt = viewer.querySelector('.full-art img');
-const watch = viewer.querySelector('a');
+const watch = viewer.querySelector('.viewer-actions a');
 const artName = viewer.querySelector('#art-name');
+const postLinks = viewer.querySelector('.post-links');
 const counter = viewer.querySelector('.counter');
+const orderPiece = viewer.querySelector('.order-piece');
 const previewCount = 4;
-// Each print links directly to its Short until the interactive viewer is ready.
+
+// Keep the handpicked artwork, captions and full-size images in their original order.
 const works = Array.from(grid.children, link => {
+  const image = link.querySelector('img');
+  return {
+    id: link.pathname.split('/').pop(),
+    title: link.lastElementChild.textContent,
+    category: link.dataset.category,
+    kind: link.pathname.startsWith('/post/') ? 'post' : 'short',
+    href: link.href,
+    src: image.src,
+    alt: image.alt,
+    link
+  };
+});
+const included = new Set(works.map(work => work.id));
+const postsByVideo = new Map();
+const uploads = typeof catalog === 'undefined' ? [] : catalog;
+for (const [id, title, kind, category = 'Art', ...posts] of uploads) {
+  if (posts.length) postsByVideo.set(id, posts);
+  if (included.has(id)) continue;
+  included.add(id);
+  const path = kind === 'short' ? 'shorts/' : 'watch?v=';
+  works.push({
+    id, title, kind, category,
+    href: 'https://www.youtube.com/' + path + id,
+    src: 'assets/catalog/' + id + '.webp',
+    alt: title
+  });
+}
+
+// Create the extra prints only when someone expands the gallery or uses a filter.
+function printFor(work) {
+  if (work.button) return work.button;
   const button = document.createElement('button');
-  const title = link.lastElementChild.textContent;
-  const category = link.dataset.category;
   button.className = 'print';
   button.setAttribute('aria-haspopup', 'dialog');
-  button.setAttribute('aria-label', 'View ' + title + ', ' + category.toLowerCase());
-  button.append(...link.children);
-  const work = { id: link.pathname.split('/').pop(), title, category, button };
+  button.setAttribute('aria-label', 'View ' + work.title + ', ' + work.category.toLowerCase());
+  if (work.link) {
+    button.append(...work.link.children);
+  } else {
+    const preview = document.createElement('span');
+    preview.className = 'art-preview';
+    const image = new Image();
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.alt = work.alt;
+    image.src = work.src;
+    if (work.kind === 'video') image.className = 'wide';
+    preview.append(image);
+    const label = document.createElement('span');
+    label.textContent = work.title;
+    button.append(preview, label);
+  }
   button.addEventListener('click', () => {
     showWork(selection.indexOf(work));
     viewer.showModal();
   });
-  return work;
-});
+  work.button = button;
+  return button;
+}
 
 let selection = works;
 let current = 0;
@@ -33,17 +80,30 @@ let current = 0;
 function showWork(index) {
   current = (index + selection.length) % selection.length;
   const work = selection[current];
-  const image = work.button.querySelector('img');
-  fullArt.src = image.src;
-  fullArt.alt = image.alt;
+  fullArt.src = work.src;
+  fullArt.alt = work.alt;
+  fullArt.parentElement.classList.toggle('wide', work.kind === 'video');
+  fullArt.parentElement.classList.toggle('post', work.kind === 'post');
   artName.textContent = work.title;
+  const posts = postsByVideo.get(work.id) || [];
+  postLinks.replaceChildren(...posts.map((id, index) => {
+    const link = document.createElement('a');
+    link.className = 'link';
+    link.href = 'https://www.youtube.com/post/' + id;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = (posts.length > 1 ? 'View post ' + (index + 1) : 'View post') + ' ↗';
+    return link;
+  }));
   counter.textContent = work.category + '  ·  ' + (current + 1) + ' of ' + selection.length;
-  watch.href = 'https://www.youtube.com/shorts/' + work.id;
+  watch.href = work.href;
+  watch.querySelector('span').textContent = work.kind === 'post' ? 'View post' : 'Watch video';
+  orderPiece.hidden = work.kind === 'post';
 }
 
 function renderGallery(expanded = false) {
   const displayed = expanded ? selection : selection.slice(0, previewCount);
-  grid.replaceChildren(...displayed.map(work => work.button));
+  grid.replaceChildren(...displayed.map(printFor));
   more.hidden = selection.length <= previewCount;
   more.setAttribute('aria-expanded', String(expanded));
   more.querySelector('span').textContent = expanded ? 'Show less art' : 'Show more art';
@@ -58,7 +118,7 @@ filters.addEventListener('click', event => {
   }
   const category = target.dataset.filter;
   selection = category === 'All' ? works : works.filter(item => item.category === category);
-  renderGallery();
+  renderGallery(more.getAttribute('aria-expanded') === 'true');
 });
 
 more.addEventListener('click', () => {
@@ -67,7 +127,8 @@ more.addEventListener('click', () => {
   if (expand) {
     const nextPrint = grid.children[previewCount];
     nextPrint.focus({ preventScroll: true });
-    nextPrint.scrollIntoView({ block: 'center' });
+    const tall = nextPrint.getBoundingClientRect().height >= window.innerHeight;
+    nextPrint.scrollIntoView({ block: tall ? 'start' : 'center' });
   } else {
     document.querySelector('#gallery').scrollIntoView();
   }
@@ -98,7 +159,7 @@ fullArt.addEventListener('touchend', event => {
   touchStart = null;
 });
 
-viewer.querySelector('.order-piece').addEventListener('click', () => {
+orderPiece.addEventListener('click', () => {
   viewer.close();
   location.href = 'order.html?video=' + selection[current].id + '#request';
 });

@@ -13,9 +13,11 @@ import xml.etree.ElementTree as ET
 
 CHANNEL = "UCBxh86kQfC00sU_fNF3b-jQ"
 FEED = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL}"
+POSTS = f"https://www.youtube.com/channel/{CHANNEL}/posts?hl=en&gl=US"
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015",
       "media": "http://search.yahoo.com/mrss/"}
 ID = re.compile(r"[A-Za-z0-9_-]{11}")
+POST_ID = re.compile(r"[A-Za-z0-9_-]{20,64}")
 
 
 @dataclass(frozen=True)
@@ -25,6 +27,13 @@ class Upload:
     short: bool
     title: str
     description: str
+
+
+@dataclass(frozen=True)
+class ImagePost:
+    id: str
+    title: str
+    image: str
 
 
 def download(url):
@@ -111,13 +120,78 @@ def category(title):
     return "Art"  # Visible under All without guessing a medium.
 
 
-def art_card(video):
-    title = escape(caption(video))
-    return f'''        <a class="print" data-category="{category(video.title)}" href="https://www.youtube.com/shorts/{video.id}" target="_blank" rel="noopener">
-          <span class="art-preview"><img src="assets/catalog/{video.id}.webp" width="1080" height="1920" loading="lazy" alt="{title}"></span>
+def renderers(node, name):
+    if isinstance(node, dict):
+        if name in node:
+            yield node[name]
+            return
+        node = node.values()
+    elif not isinstance(node, list):
+        return
+    for child in node:
+        yield from renderers(child, name)
+
+
+def channel_posts(html):
+    """Collect standalone covers and match photo albums to their videos."""
+    marker = re.search(r"var ytInitialData\s*=\s*", html)
+    if not marker:
+        raise ValueError("Missing YouTube Posts data")
+    data, _ = json.JSONDecoder().raw_decode(html, marker.end())
+    posts = {}
+    links = {}
+    for post in renderers(data["contents"], "backstagePostRenderer"):
+        if post.get("authorEndpoint", {}).get("browseEndpoint", {}).get("browseId") != CHANNEL:
+            continue
+        post_id = post["postId"]
+        if not POST_ID.fullmatch(post_id):
+            continue
+        content = post.get("contentText", {})
+        text = "".join(run.get("text", "") for run in content.get("runs", []))
+        attachment = post.get("backstageAttachment")
+        video_id = next(renderers([content, attachment], "videoId"), None)
+        if not video_id:
+            match = re.search(r"(?:youtu\.be/|youtube\.com/(?:shorts/|watch\?v=))([\w-]{11})", text)
+            video_id = match[1] if match else None
+        if video_id and ID.fullmatch(video_id):
+            links[post_id] = video_id
+            continue
+        # One cover per post. The original post contains the rest of the photos.
+        cover = next(renderers(attachment, "backstageImageRenderer"), None)
+        if not cover:
+            continue
+        images = cover["image"]["thumbnails"]
+        sources = [item for item in images if re.fullmatch(
+            r"https://yt3\.(?:ggpht|googleusercontent)\.com/[A-Za-z0-9_,=.-]+", item["url"])]
+        if not sources:
+            print(f"::warning::Unexpected artwork source for post {post_id}.")
+            continue
+        image = min(sources, key=lambda item: abs(item["width"] - 800))
+        title = plain_text(text.strip().partition("\n")[0]) or "Art by Vero"
+        posts[post_id] = ImagePost(post_id, title[:80], image["url"])
+    return list(posts.values()), links
+
+
+def post_card(post, src):
+    title = escape(post.title)
+    return f'''        <a class="print" data-category="{category(post.title)}" href="https://www.youtube.com/post/{post.id}" target="_blank" rel="noopener">
+          <span class="art-preview"><img src="{src}" loading="lazy" alt="{title}"></span>
           <span>{title}</span>
         </a>
 '''
+
+
+def post_image(post):
+    data = download(post.image)
+    if data.startswith(b"\xff\xd8\xff"):
+        extension = "jpg"
+    elif data.startswith(b"\x89PNG\r\n\x1a\n"):
+        extension = "png"
+    elif data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        extension = "webp"
+    else:
+        raise ValueError("Invalid YouTube post image")
+    return f"assets/catalog/{post.id}.{extension}", data
 
 
 def tutorial_card(video):
@@ -156,35 +230,49 @@ def prepend_cards(current, new, closing_tag, limit):
     return "".join((new + [card + closing_tag for card in cards])[:limit])
 
 
-def sync(root, uploads):
+def sync(root, uploads, posts=(), links=None):
     catalog_path = root / "catalog.js"
     catalog = catalog_path.read_text(encoding="utf-8")
     header, body = catalog.split("const catalog = [\n")
     rows = json.loads("[" + body.rstrip().removesuffix("];").rstrip().removesuffix(",") + "]")
-    known = {row[0] for row in rows}
+    known = {row[0]: row for row in rows}
     new = [video for video in uploads if video.id not in known]
-    if not new:
-        print(f"All {len(uploads)} feed entries already in the catalog ({len(known)} videos).")
-        return
-
-    # Never rewrite existing captions or remove videos that aged out of the feed.
-    additions = "".join(
-        "  " + json.dumps([v.id, caption(v), "short" if v.short else "video"],
-                          ensure_ascii=False, separators=(",", ":")) + ",\n"
-        for v in new
-    )
+    additions = [[v.id, caption(v), "short" if v.short else "video", category(v.title)] for v in new]
+    rows = additions + rows
+    known.update((row[0], row) for row in additions)
     page_path = root / "index.html"
     page = page_path.read_text(encoding="utf-8")
-    # A manually featured project may already be on the homepage.
-    shorts = [art_card(v) for v in new if v.short and f"/shorts/{v.id}" not in page]
+    linked = {post_id for row in rows for post_id in row[4:]}
+    new_links = 0
+    for post_id, video_id in (links or {}).items():
+        if video_id in known and post_id not in linked and f"/post/{post_id}" not in page:
+            known[video_id].append(post_id)
+            linked.add(post_id)
+            new_links += 1
+    new_posts = [post for post in posts if post.id not in linked and f"/post/{post.id}" not in page]
+    if not new and not new_posts and not new_links:
+        print(f"Gallery up to date ({len(known)} video projects).")
+        return
+
+    # Videos come from the catalog at runtime. Never prepend to the handpicked prints.
+    thumbnails = {f"assets/catalog/{v.id}.webp": thumbnail(v) for v in new}
+    cards = []
+    for post in new_posts:
+        try:
+            src, data = post_image(post)
+        except (OSError, HTTPException, ValueError):
+            print(f"::warning::Could not download artwork for post {post.id}. Will retry.")
+            continue
+        thumbnails[src] = data
+        cards.append(post_card(post, src))
+    page = replace_block(page, "        <!-- Image posts -->\n", "        <!-- End image posts -->",
+                         lambda old: "".join(cards) + old)
     videos = [tutorial_card(v) for v in new if not v.short and f"/watch?v={v.id}" not in page]
-    page = replace_block(page, "        <!-- Recent Shorts -->\n", "        <!-- Featured art -->",
-                         lambda old: prepend_cards(old, shorts, "        </a>\n", 8))
     page = replace_block(page, "          <!-- Tutorials -->\n", "          <!-- End tutorials -->",
                          lambda old: prepend_cards(old, videos, "          </article>\n", 3))
 
     sitemap_path = root / "sitemap.xml"
-    images = re.findall(r'<img [^>]*src="(assets/(?:art|tutorials|catalog)/[\w-]+\.webp)"', page)
+    images = re.findall(r'<img [^>]*src="(assets/(?:art|tutorials|catalog)/[\w-]+\.(?:webp|jpg|png))"', page)
     image_tags = "".join(f"    <image:image><image:loc>https://artsbyvero.online/{src}</image:loc></image:image>\n"
                          for src in images)
     sitemap = replace_block(sitemap_path.read_text(encoding="utf-8"),
@@ -193,14 +281,22 @@ def sync(root, uploads):
     ET.fromstring(sitemap)
 
     # Finish all network requests before writing any files.
-    thumbnails = {v.id: thumbnail(v) for v in new}
-    for video_id, data in thumbnails.items():
-        (root / "assets/catalog" / f"{video_id}.webp").write_bytes(data)
+    for src, data in thumbnails.items():
+        (root / src).write_bytes(data)
     page_path.write_text(page, encoding="utf-8")
     sitemap_path.write_text(sitemap, encoding="utf-8")
-    catalog_path.write_text(header + "const catalog = [\n" + additions + body, encoding="utf-8")
-    print(f"Added {len(new)} uploads to the catalog and {len(shorts) + len(videos)} to the homepage.")
+    if new or new_links:
+        body = "".join("  " + json.dumps(row, ensure_ascii=False, separators=(",", ":")) + ",\n"
+                       for row in rows)
+        catalog_path.write_text(header + "const catalog = [\n" + body + "];\n", encoding="utf-8")
+    print(f"Gallery additions: {len(new)} videos, {new_links} linked posts and {len(cards)} image posts.")
 
 
 if __name__ == "__main__":
-    sync(Path.cwd(), latest_uploads())
+    uploads = latest_uploads()
+    try:
+        posts, links = channel_posts(download(POSTS).decode())
+    except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError):
+        print("::warning::Posts tab unavailable. Continuing with the video feed.")
+        posts, links = [], {}
+    sync(Path.cwd(), uploads, posts, links)
