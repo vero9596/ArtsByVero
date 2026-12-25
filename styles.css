@@ -591,6 +591,11 @@ dialog::backdrop { background-color:#181522b5; backdrop-filter:blur(6px) }
   overflow:hidden;
   touch-action: pan-y pinch-zoom;
 }
+/* Allow scrolling and gallery swipes without zooming the page on touchscreens. */
+@media (pointer: coarse) {
+  html, dialog, .shorts-track { touch-action: pan-x pan-y }
+  .full-art { touch-action: pan-y }
+}
 .full-art.wide { aspect-ratio: 16 / 9; width: calc(100% - 112px) }
 .full-art.post { aspect-ratio: 1 }
 /* The vertical thumbnails contain black bands above and below the 3:4 artwork. */

@@ -176,6 +176,8 @@ button:disabled { opacity:.4; cursor:default }
   .request-heading h2, #email-preview h2 { font-size:27px }
   .email-actions { flex-direction:column-reverse; gap:10px }
   .long-request .email-actions { flex-direction:column }
+}
+@media (max-width:610px), (pointer:coarse) {
   #email-preview textarea { font-size:16px }
 }
 @media (max-width:370px) {

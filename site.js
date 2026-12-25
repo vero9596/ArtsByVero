@@ -4,6 +4,11 @@ const menu = document.querySelector('nav');
 const toggle = document.querySelector('.menu-toggle');
 const links = [...menu.querySelectorAll('a')];
 
+// Mobile Safari can also send a native pinch gesture independently of touch events.
+document.addEventListener('gesturestart', event => {
+  if (window.matchMedia('(pointer: coarse)').matches) event.preventDefault();
+}, { passive: false });
+
 function setMenu(open) {
   toggle.setAttribute('aria-expanded', String(open));
   toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
