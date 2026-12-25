@@ -8,18 +8,26 @@ The [Pages workflow](.github/workflows/static.yml) checks the [public YouTube fe
 
 - The [importer](.github/scripts/sync_youtube.py) adds unseen video IDs and captions to `catalog.js` and downloads WebP thumbnails to `assets/catalog/`. The order page shows the three latest additions first, followed by featured projects and the rest of the catalog.
 - Up to eight new Shorts appear before the handpicked artwork in `index.html`. The first four gallery items appear by default. Categories come from title keywords. Unclassified Shorts appear under **All**. Each regular upload takes the first tutorial slot and pushes the oldest of the three off the homepage. Older projects remain available to order.
-- The workflow updates the image sitemap, commits changes to `main` with the built-in GitHub token and publishes the updated site in the same run. Scheduled checks skip deployment when the published catalog is current. No YouTube API key or visitor-side requests to YouTube are needed.
+- The workflow updates the image sitemap, commits new projects to `main` with the built-in GitHub token and publishes the updated site in the same run. Scheduled checks skip deployment when the published catalog and channel totals are current. No YouTube API key or visitor-side requests to YouTube are needed.
 - The feed currently covers 15 recent uploads. After a long outage, compare the catalog with the [uploads playlist](https://www.youtube.com/playlist?list=UUBxh86kQfC00sU_fNF3b-jQ) for missed projects. [GitHub can disable schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) after 60 days of inactivity in a public repository.
 
 Use **Run workflow** on `main` to check immediately. The workflow needs permission to push to `main` and deploy to Pages. If a thumbnail is unavailable, the importer leaves the current catalog in place and tries again on the next run. A normal push can still publish site edits during a YouTube outage.
 
+### Channel totals
+
+The [homepage section](https://artsbyvero.online/#channel-stats) shows subscribers, total views and public videos from the [channel's About panel](https://www.youtube.com/channel/UCBxh86kQfC00sU_fNF3b-jQ/about). [YouTube rounds public subscriber totals](https://support.google.com/youtube/answer/6051134?hl=en) to three significant figures. The public video count can differ from the order catalog, which retains older projects.
+
+GitHub Actions schedules a check every five minutes, including the two upload checks each hour. [GitHub may delay scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). When a number changes, [the stats script](.github/scripts/channel_stats.py) updates the published HTML and `channel-stats.json` together. Stats-only updates go directly into the Pages deployment and leave the repository unchanged.
+
+The browser checks the site's JSON every minute while the page is visible and when a visitor returns. **Updated** shows the last change in the visitor's local time. If the source is unavailable or its format changes, the workflow logs a warning and reuses the previous published numbers when available. The checked-in HTML and JSON provide an offline fallback. Run `python3 -B .github/scripts/channel_stats.py` from the repository root to refresh that fallback locally.
+
 ### Editing the site
 
-Pull the latest `main` before editing because the workflow commits new projects there. The importer leaves existing IDs and captions alone, including when YouTube titles change or videos disappear. Edit captions in `catalog.js` and their homepage cards in `index.html` as needed. Keep the section comments and card structure intact. Place permanent gallery pieces after `<!-- Featured art -->`. Edit the introduction, About section and subscriber milestone manually.
+Pull the latest `main` before editing because the workflow commits new projects there. The importer leaves existing IDs and captions alone, including when YouTube titles change or videos disappear. Edit captions in `catalog.js` and their homepage cards in `index.html` as needed. Keep the section comments, stats element IDs and card structure intact. Place permanent gallery pieces after `<!-- Featured art -->`. Edit the introduction and About section manually.
 
 Run `python3 -B -m unittest discover -s .github/scripts` for offline tests. To import new projects locally, run `python3 .github/scripts/sync_youtube.py` from the repository root with Python 3.10 or later. Review the changes before committing. Both commands use only the standard library.
 
-For other static hosts, keep both HTML files, both stylesheets, all four JavaScript files, the entire `assets` folder, `favicon.ico`, `robots.txt`, and `sitemap.xml` together at the site root.
+For other static hosts, keep both HTML files, both stylesheets, all five JavaScript files, `channel-stats.json`, the entire `assets` folder, `favicon.ico`, `robots.txt`, and `sitemap.xml` together at the site root.
 
 ## Search and sharing
 
@@ -49,7 +57,7 @@ The site stores selected items, quantities, and design notes in browser session 
 
 ## Sources and artwork
 
-The creator's name and interests come from the [Arts by Vero channel](https://www.youtube.com/channel/UCBxh86kQfC00sU_fNF3b-jQ). The first-person website text and gallery captions were written for this portfolio. The 12,000-subscriber milestone is based on the channel's public subscriber count when the site was built.
+The creator's name and interests come from the [Arts by Vero channel](https://www.youtube.com/channel/UCBxh86kQfC00sU_fNF3b-jQ). The first-person website text and original gallery captions were written for this portfolio.
 
 Gallery and tutorial images are optimized copies of public thumbnails from Veronica's [Shorts](https://www.youtube.com/@ArtsbyVero/shorts) and [videos](https://www.youtube.com/@ArtsbyVero/videos). Each filename uses the original YouTube video ID. The photo in `assets/veronica.webp` comes from the [1,000 subscribers celebration](https://www.youtube.com/watch?v=XHoTzzc_8vM).
 

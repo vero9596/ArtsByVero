@@ -5,6 +5,8 @@ on:
     branches: [main]
   schedule:
     - cron: '13,43 * * * *'
+    # Between upload checks, only refresh the public channel totals.
+    - cron: '3,8,18,23,28,33,38,48,53,58 * * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -21,7 +23,8 @@ jobs:
     permissions:
       contents: write
     outputs:
-      publish: ${{ steps.save.outputs.publish }}
+      publish: ${{ steps.save.outputs.publish || steps.totals.outputs.publish }}
+      stats: ${{ steps.totals.outputs.stats }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -31,6 +34,7 @@ jobs:
         run: python3 -B -m unittest discover -s .github/scripts
       - name: Check Arts by Vero for new uploads
         id: import
+        if: github.event_name != 'schedule' || github.event.schedule == '13,43 * * * *'
         # An outage at YouTube should not block unrelated site edits.
         continue-on-error: ${{ github.event_name == 'push' }}
         run: python3 .github/scripts/sync_youtube.py
@@ -51,6 +55,9 @@ jobs:
             # Recover if the previous run committed changes but Pages failed.
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           fi
+      - name: Check YouTube channel totals
+        id: totals
+        run: python3 -B .github/scripts/channel_stats.py --check
 
   deploy:
     needs: sync
@@ -69,6 +76,11 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - name: Insert latest totals into the published site
+        if: needs.sync.outputs.stats != ''
+        env:
+          CHANNEL_STATS: ${{ needs.sync.outputs.stats }}
+        run: python3 -B .github/scripts/channel_stats.py --render
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
