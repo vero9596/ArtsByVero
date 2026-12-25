@@ -18,7 +18,7 @@
     card.setAttribute('aria-label', (index + 1) + ' of ' + shorts.length);
     watch.href = 'https://www.youtube.com/shorts/' + id;
     watch.setAttribute('aria-label', 'Watch ' + title + ' on YouTube');
-    watch.querySelector('img').src = 'assets/catalog/' + id + '.webp';
+    loadArtwork(watch.querySelector('img'), 'assets/catalog/' + id + '.webp');
     watch.querySelector('.short-title').textContent = title;
     order.href = 'order.html?video=' + id + '#request';
     order.setAttribute('aria-label', 'Order from ' + title);

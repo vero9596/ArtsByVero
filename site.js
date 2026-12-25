@@ -1,5 +1,30 @@
 'use strict';
 
+// Keep the paper frame in place while each new thumbnail or viewer image loads.
+function loadArtwork(image, src) {
+  if (src) image.src = src;
+  image.classList.toggle('pending-art', !image.complete);
+  if (image.complete) return;
+  image.onload = image.onerror = () => {
+    image.classList.remove('pending-art');
+    image.onload = image.onerror = null;
+  };
+}
+
+for (const image of document.images) loadArtwork(image);
+
+document.addEventListener('DOMContentLoaded', async () => {
+  // Deferred scripts have built the gallery, slider and order catalog by now.
+  await document.fonts.ready;
+  await new Promise(requestAnimationFrame);
+  const visible = Array.from(document.images).filter(image => {
+    const rect = image.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+  });
+  await Promise.allSettled(visible.map(image => image.decode()));
+  document.documentElement.classList.remove('is-loading');
+});
+
 const menu = document.querySelector('nav');
 const toggle = document.querySelector('.menu-toggle');
 const links = [...menu.querySelectorAll('a')];

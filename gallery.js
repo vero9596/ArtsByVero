@@ -59,8 +59,8 @@ function printFor(work) {
     image.loading = 'lazy';
     image.decoding = 'async';
     image.alt = work.alt;
-    image.src = work.src;
     if (work.kind === 'video') image.className = 'wide';
+    loadArtwork(image, work.src);
     preview.append(image);
     const label = document.createElement('span');
     label.textContent = work.title;
@@ -80,7 +80,7 @@ let current = 0;
 function showWork(index) {
   current = (index + selection.length) % selection.length;
   const work = selection[current];
-  fullArt.src = work.src;
+  loadArtwork(fullArt, work.src);
   fullArt.alt = work.alt;
   fullArt.parentElement.classList.toggle('wide', work.kind === 'video');
   fullArt.parentElement.classList.toggle('post', work.kind === 'post');

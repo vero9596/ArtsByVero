@@ -49,6 +49,12 @@ Both pages use `https://artsbyvero.online/` as the public domain. If the domain 
 
 The sharing image is `assets/share.jpg` (1200 × 630). The icon files are `assets/favicon.svg`, `assets/favicon-96.png`, `assets/apple-touch-icon.png`, and `favicon.ico`.
 
+## Loading artwork
+
+Both pages preload the palette and main fonts. The homepage also preloads Vero’s illustration. The loading screen fades out once the scripts, fonts and images in view are ready, with a four-second fallback if a request stalls. It stays hidden when JavaScript is disabled. The palette and transitions respect reduced motion.
+
+Use `loadArtwork(image, src)` from `site.js` when creating or changing an artwork thumbnail. Keep its frame sized in CSS so that loading the image does not move nearby content.
+
 ## Snowfall
 
 Snow falls on both pages each December 1–25 in the visitor’s local time. The calendar in `site.js` checks at midnight and when a tab resumes. The snow disappears while a dialog is open or a form field is in focus. It stays off for visitors who prefer reduced motion. The **Hide snow** button in the footer remembers the choice for the tab when session storage is available.

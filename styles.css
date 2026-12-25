@@ -56,6 +56,77 @@ body::after {
 }
 body:has(dialog[open]) { overflow: hidden }
 
+/* Keep the first paint independent of the site's fonts and artwork. */
+html.is-loading { scroll-behavior: auto }
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  background:
+    radial-gradient(ellipse at 37% 45%, #ffdfdc65, transparent 37%),
+    radial-gradient(ellipse at 64% 54%, #ffefa87a, transparent 36%),
+    var(--paper);
+  font: 600 15px/1.5 system-ui, sans-serif;
+  letter-spacing: .015em;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .24s ease-out, visibility 0s .24s;
+}
+.is-loading .page-loader {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
+}
+.page-loader::before {
+  content: '';
+  width: clamp(138px, 22vmin, 180px);
+  aspect-ratio: 200 / 154;
+  background: url(assets/palette.svg) center / contain no-repeat;
+}
+/* On a fast refresh, fade straight from the paper into the finished page. */
+.page-loader::before, .page-loader > span {
+  animation: show-palette .16s ease-out .12s backwards;
+}
+html:not(.is-loading) .page-loader::before, html:not(.is-loading) .page-loader > span {
+  animation-play-state: paused;
+}
+@keyframes show-palette {
+  from { opacity: 0; transform: translateY(5px) }
+}
+.paint-dots {
+  display: inline-block;
+  margin: 0 10px 2px 18px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: -10px 0 var(--pink), 10px 0 #279e9b;
+}
+.is-loading .paint-dots { animation: paint-dots 1.25s ease-in-out infinite }
+@keyframes paint-dots {
+  25% { box-shadow: -10px -4px var(--pink), 10px 0 #279e9b }
+  45% { transform: translateY(-4px); box-shadow: -10px 4px var(--pink), 10px 4px #279e9b }
+  65% { transform: translateY(0); box-shadow: -10px 0 var(--pink), 10px -4px #279e9b }
+}
+@media print { .page-loader { display: none } }
+
+/* Small paper washes for artwork arriving after the first screen. */
+:is(.art-preview, .thumbnail, .short-image, .full-art, .product-watch, .item-preview):has(> .pending-art) {
+  background-image:
+    radial-gradient(circle at calc(50% - 13px) 50%, var(--pink) 3px, transparent 4px),
+    radial-gradient(circle at center, var(--gold) 3px, transparent 4px),
+    radial-gradient(circle at calc(50% + 13px) 50%, #279e9b 3px, transparent 4px),
+    linear-gradient(125deg, #ffe4ec, #fff4dc 55%, #dff5f4);
+}
+main img, .full-art img { transition: opacity .24s ease-out, transform .3s }
+img.pending-art { opacity: 0; transition: none }
+
 /* The snow passes over the paper without taking clicks or changing the layout. */
 .snowfall {
   position: fixed;
@@ -430,7 +501,7 @@ h2 {
 .videos { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2.8% }
 .video { display: block; width: 100% }
 .thumbnail { position: relative; border-radius: 15px; overflow: hidden; background: #fae3d6 }
-.thumbnail img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .3s ease-in-out }
+.thumbnail img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover }
 .duration { position:absolute; bottom:10px; right:10px; padding:3px 7px; border-radius:5px; background: #1c1626da; color:white; font-size:13px; font-weight:600 }
 .watch { display:grid; place-items:center; position:absolute; inset:0; margin:auto; width:54px; height:54px; border-radius:50%; background:white; color:var(--pink); transition: background-color .2s, color .2s; box-shadow:0 4px 15px #2c1f2333 }
 .video h3 { margin: .9em 0 .35em; font-size: clamp(19px, 1.52vw, 24px); letter-spacing: -.035em; font-weight: 700 }
@@ -465,7 +536,7 @@ h2 {
   border-radius: 16px;
   background: #f5f1eb;
 }
-.short-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s }
+.short-image img { width: 100%; height: 100%; object-fit: cover }
 .short-image .watch { inset: auto auto 12px 12px; width: 38px; height: 38px }
 .short-image .watch svg { width: 19px; height: 19px }
 .short-title {

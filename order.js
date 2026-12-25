@@ -52,7 +52,7 @@ function videoPreview(link, id) {
     const image = new Image();
     image.alt = labelFor(id);
     image.loading = 'lazy';
-    image.src = 'assets/catalog/' + id + '.webp';
+    loadArtwork(image, 'assets/catalog/' + id + '.webp');
     link.prepend(image);
   } else {
     link.classList.add('unlisted');

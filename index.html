@@ -60,6 +60,16 @@
     ]
   }
   </script>
+  <link rel="preload" href="assets/palette.svg" as="image">
+  <link rel="preload" href="assets/vero.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/mr-dafoe.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    document.documentElement.classList.add('is-loading');
+    // Also uncover the page if a deferred script fails to arrive.
+    setTimeout(() => document.documentElement.classList.remove('is-loading'), 4000);
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script src="site.js" defer></script>
   <script src="channel-stats.js" defer></script>
@@ -100,6 +110,9 @@
     </filter>
   </svg>
 
+  <div class="page-loader" role="status">
+    <span>Loading artwork<span class="paint-dots" aria-hidden="true"></span></span>
+  </div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header" id="home">
     <div class="wrap header-inner">
