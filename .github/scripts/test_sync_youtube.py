@@ -58,6 +58,9 @@ class SyncTests(unittest.TestCase):
         self.assertIn("testVideo01/maxresdefault.webp", fetch.call_args_list[1].args[0])
         self.assertIn(old.split("const catalog = [\n")[1], self.catalog.read_text())
         self.assertEqual(self.catalog.read_text().count("testShort01"), 1)
+        first, second = [json.loads(line.rstrip(",")) for line in self.catalog.read_text().splitlines()[2:4]]
+        self.assertEqual(first, ["testShort01", "Paper · Stars", "short"])
+        self.assertEqual(second, ["testVideo01", 'Flowers & "hearts"', "video"])
         page = self.page.read_text()
         self.assertIn('data-category="Paper craft" href="https://www.youtube.com/shorts/testShort01"', page)
         self.assertIn("Paper · Stars", page)
@@ -84,6 +87,20 @@ class SyncTests(unittest.TestCase):
         self.assertNotIn("testClip002", recent)
         self.assertNotIn("testClip012", self.sitemap.read_text())
         self.assertEqual(self.catalog.read_text().count("testClip"), 15)
+        rows = [json.loads(line.rstrip(",")) for line in self.catalog.read_text().splitlines()[2:17]]
+        self.assertEqual([key for key, _, kind in rows if kind == "short"],
+                         [f"testClip{i:03}" for i in range(10, 0, -1)])
+
+    def test_catalog_formats_and_thumbnails(self):
+        seen = set()
+        for line in self.catalog.read_text().splitlines()[2:-1]:
+            key, title, kind = json.loads(line.rstrip(","))
+            self.assertNotIn(key, seen)
+            seen.add(key)
+            self.assertTrue(sync.ID.fullmatch(key))
+            self.assertTrue(title.strip())
+            self.assertIn(kind, ("short", "video"))
+            self.assertTrue(Path(f"assets/catalog/{key}.webp").is_file())
 
     def test_reject_invalid_feeds(self):
         valid = feed(entry("testVideo01", 1, "Title"))

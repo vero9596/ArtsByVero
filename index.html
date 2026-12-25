@@ -64,6 +64,8 @@
   <script src="site.js" defer></script>
   <script src="channel-stats.js" defer></script>
   <script src="gallery.js" defer></script>
+  <script src="catalog.js" defer></script>
+  <script src="shorts.js" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -107,6 +109,7 @@
         <a href="#home" aria-current="location">Home</a>
         <a href="#gallery">Gallery</a>
         <a href="#tutorials">Tutorials</a>
+        <a href="#shorts">Shorts</a>
         <a href="#about">About Me</a>
       </nav>
       <a class="order-link link" href="order.html"><svg aria-hidden="true"><use href="#bag"/></svg>Order art<span class="bag-count" hidden></span></a>
@@ -294,6 +297,34 @@
           <!-- End tutorials -->
         </div>
       </div>
+    </section>
+
+    <section class="shorts wrap" id="shorts" aria-labelledby="shorts-title">
+      <div class="section-heading">
+        <h2 id="shorts-title">YouTube <span class="marked">Shorts<svg viewBox="0 0 260 28" aria-hidden="true"><use href="#swash" filter="url(#rough)"/></svg></span></h2>
+        <a class="link" href="https://www.youtube.com/@ArtsbyVero/shorts" target="_blank" rel="noopener">All Shorts on YouTube <svg class="external" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="shorts-slider" role="group" aria-roledescription="carousel" aria-labelledby="shorts-title" hidden>
+        <div id="shorts-track" class="shorts-track"></div>
+        <div class="shorts-controls">
+          <button class="icon-button" type="button" aria-label="Previous Shorts" aria-controls="shorts-track"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button class="icon-button" type="button" aria-label="Next Shorts" aria-controls="shorts-track"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <input type="range" min="1" value="1" aria-label="Browse Shorts" aria-controls="shorts-track">
+          <span class="shorts-count" role="status" aria-atomic="true"></span>
+        </div>
+      </div>
+      <template id="short-card">
+        <div class="short-card" role="group" aria-roledescription="slide">
+          <a class="short-watch" target="_blank" rel="noopener">
+            <span class="short-image">
+              <img loading="lazy" decoding="async" width="328" height="584" alt="">
+              <span class="watch"><svg aria-hidden="true"><use href="#play"/></svg></span>
+            </span>
+            <span class="short-title"></span>
+          </a>
+          <a class="short-order"><svg aria-hidden="true"><use href="#bag"/></svg></a>
+        </div>
+      </template>
     </section>
 
     <section class="about wrap" id="about" aria-labelledby="about-title">

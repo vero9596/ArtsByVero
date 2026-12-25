@@ -161,15 +161,18 @@ def sync(root, uploads):
     catalog = catalog_path.read_text(encoding="utf-8")
     header, body = catalog.split("const catalog = [\n")
     rows = json.loads("[" + body.rstrip().removesuffix("];").rstrip().removesuffix(",") + "]")
-    known = {video_id for video_id, _ in rows}
+    known = {row[0] for row in rows}
     new = [video for video in uploads if video.id not in known]
     if not new:
         print(f"All {len(uploads)} feed entries already in the catalog ({len(known)} videos).")
         return
 
     # Never rewrite existing captions or remove videos that aged out of the feed.
-    additions = "".join("  " + json.dumps([v.id, caption(v)], ensure_ascii=False,
-                                         separators=(",", ":")) + ",\n" for v in new)
+    additions = "".join(
+        "  " + json.dumps([v.id, caption(v), "short" if v.short else "video"],
+                          ensure_ascii=False, separators=(",", ":")) + ",\n"
+        for v in new
+    )
     page_path = root / "index.html"
     page = page_path.read_text(encoding="utf-8")
     # A manually featured project may already be on the homepage.
