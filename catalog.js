@@ -1,5 +1,6 @@
 // Newest first. Each row has a video ID, caption, format, gallery category and any matching YouTube post IDs.
 const catalog = [
+  ["9C8_4XcnlDY","🐠 Drawing a super colorful FISH with ink pens! 🎨| Art and Creativity","video","Drawing"],
   ["KUqgqkhMcS0","Merrychristmas · Christmas","short","Art","Ugkx0vdQ0MrjCtx3zu52OItO8DjANnwHu1ck"],
   ["qnjyvxRjtdA","Christmas · Decoration","short","Art","UgkxTbo5lAUQOZ8PD8Df3LMK-rjReae6yg1H"],
   ["i4m8R1Qd3Bg","12K thank-you lettering","short","Drawing","UgkxNViWiJFEnaNBnoXfpLW6mK-B_NBAJ1_F"],
