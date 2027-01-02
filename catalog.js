@@ -1,5 +1,6 @@
 // Newest first. Each row has a video ID, caption, format, gallery category and any matching YouTube post IDs.
 const catalog = [
+  ["SdK3Y17AguI","Moon · Drawing · Satisfying","short","Drawing","UgkxQKvFUmiVTXNywcvRnmgz0VGJoYOp5nP8"],
   ["rnjNBPMGe6A","Toucanbird · Gouache · Painting","short","Painting","UgkxePRkYLw2kUtVmSvq7XMph4B9E1T5O9HX"],
   ["RwCLD_zdfGw","Love · Lovedrawing · Painting","short","Painting","UgkxMD04_E54rcXVDnMd_Cg8WDUWIjjAXYVs"],
   ["bl1HywhJvO8","Rose · Drawing · Easydrawing","short","Drawing","UgkxiObRBptUOPzOCHEIOfn4-JBeaCtnjX-4"],
